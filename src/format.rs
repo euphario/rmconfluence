@@ -127,9 +127,16 @@ pub fn format_search_results(data: &Value) -> String {
     lines.push(format!("Found {total} results:\n"));
 
     for r in results {
-        let id = r["content"]["id"].as_str().unwrap_or("?");
-        let title = r["content"]["title"].as_str().unwrap_or("?");
-        let space = r["content"]["space"]["key"].as_str().unwrap_or("?");
+        // Search API returns fields at top level, not nested under "content"
+        let id = r["id"].as_str()
+            .or_else(|| r["content"]["id"].as_str())
+            .unwrap_or("?");
+        let title = r["title"].as_str()
+            .or_else(|| r["content"]["title"].as_str())
+            .unwrap_or("?");
+        let space = r["space"]["key"].as_str()
+            .or_else(|| r["content"]["space"]["key"].as_str())
+            .unwrap_or("?");
         lines.push(format!("{id:<12} [{space}] {title}"));
     }
 

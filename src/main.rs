@@ -30,9 +30,9 @@ struct Cli {
     #[arg(long, env = "CONFLUENCE_SPACE")]
     space: Option<String>,
 
-    /// Path to .env file
-    #[arg(long, default_value = "~/git/.env")]
-    env_file: String,
+    /// Path to additional .env file (optional)
+    #[arg(long)]
+    env_file: Option<String>,
 }
 
 fn expand_tilde(path: &str) -> PathBuf {
@@ -46,14 +46,13 @@ fn expand_tilde(path: &str) -> PathBuf {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let default_env = expand_tilde("~/git/.env");
-    let _ = dotenvy::from_path(&default_env);
+    let _ = dotenvy::from_filename(".env");
+    let _ = dotenvy::from_path(expand_tilde("~/.config/clio/.env"));
 
     let cli = Cli::parse();
 
-    let env_path = expand_tilde(&cli.env_file);
-    if env_path != default_env {
-        let _ = dotenvy::from_path(&env_path);
+    if let Some(ref env_file) = cli.env_file {
+        let _ = dotenvy::from_path(expand_tilde(env_file));
     }
 
     tracing_subscriber::fmt()
